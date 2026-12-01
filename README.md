@@ -57,6 +57,11 @@ rendering `href="None"`. If the text should still show, render it in an `{% else
 `{% include_block self.link %}` uses the default `blocks/link_block.html` template. It renders an
 `<a>` with the URL as its text, and nothing when there's no URL.
 
+## Changelog
+
+See [CHANGELOG.md](https://github.com/developersociety/wagtail-link-block/blob/master/CHANGELOG.md)
+for release notes, including upgrade notes for each version.
+
 ## Extending
 
 `LinkBlock` can be subclassed to add your own link types, or change how an existing type is

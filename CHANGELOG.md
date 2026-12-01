@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `LinkBlock` can be extended with `get_<type>_url()` and `clean_<type>()` methods, and
   `get_url_field_default_values()`, so subclasses can add or change link types without copying
   `get_url()` and `clean()`. See "Extending" in the README (D Chukhin).
+- A `blocks/link_block.html` template again, so `{% include_block %}` on a `LinkBlock` works. It
+  renders nothing for an empty link, rather than `href="None"`.
 
 ### Changed
 
@@ -25,10 +27,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `makemigrations --check` will fail until they are created.
 - A leading `#` is now stripped from anchors when saving, so a bare `#` no longer passes
   validation.
+- `get_url()` caches its result, so calling it several times (e.g. in a template) only looks up a
+  page's URL once.
+- The block icon is Wagtail's built-in `link` icon instead of `fa-share-square`, which needed a
+  FontAwesome icon set to show. Use `LinkBlock(icon="fa-share-square")` to keep the old one.
 
 ### Fixed
 
 - Anchor links saved with a leading `#` (e.g. `#foo`) now render as `#foo` instead of `##foo`.
+- The help text in the admin form no longer shows an empty icon, matching Wagtail's own blocks.
 
 ### Removed
 

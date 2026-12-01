@@ -5,6 +5,7 @@ The LinkBlock is not designed to be used on it's own - but as part of other bloc
 from copy import deepcopy
 from functools import cached_property
 
+from django import forms
 from django.forms.utils import ErrorList
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.forms.choosers import URLOrAbsolutePathValidator
@@ -18,7 +19,13 @@ from wagtail.blocks import (
     StructBlock,
     StructValue,
 )
+from wagtail.blocks.struct_block import StructBlockAdapter
 from wagtail.documents.blocks import DocumentChooserBlock
+
+try:
+    from wagtail.admin.telepath import register
+except ImportError:  # Wagtail 7.0
+    from wagtail.telepath import register
 
 ##############################################################################
 # Component Parts - should not be used on their own - but as parts of other
@@ -225,3 +232,27 @@ class LinkBlock(StructBlock):
             raise StreamBlockValidationError(block_errors=errors, non_block_errors=ErrorList([]))
 
         return clean_values
+
+
+class LinkBlockAdapter(StructBlockAdapter):
+    """
+    Uses our own JS block definition so field visibility is set whenever a LinkBlock renders -
+    including blocks added or duplicated after page load - and so the JS/CSS only load on pages
+    that use a LinkBlock.
+    """
+
+    js_constructor = "wagtail_link_block.blocks.LinkBlock"
+
+    @cached_property
+    def media(self):
+        """
+        One combined JS list, so Django keeps link_block.js after Wagtail's blocks.js - adding
+        two Media objects together doesn't guarantee that order.
+        """
+        return forms.Media(
+            js=[*super().media._js, "link_block/link_block.js"],
+            css={"all": ["link_block/link_block.css"]},
+        )
+
+
+register(LinkBlockAdapter(), LinkBlock)

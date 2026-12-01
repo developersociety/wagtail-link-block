@@ -27,6 +27,17 @@ class URLValueGetURLTestCase(SimpleTestCase):
         value = self._make_value({"link_to": "page", "page": None})
         self.assertIsNone(value.get_url())
 
+    def test_page_url_resolved_once(self):
+        url_property = mock.PropertyMock(return_value="/about-us/")
+        page = Mock()
+        type(page).url = url_property
+        value = self._make_value({"link_to": "page", "page": page})
+
+        value.get_url()
+        value.get_url()
+
+        url_property.assert_called_once()
+
     def test_page_with_anchor(self):
         page = Mock()
         page.url = "/about-us/"

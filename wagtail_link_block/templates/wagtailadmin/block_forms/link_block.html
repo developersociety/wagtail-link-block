@@ -2,7 +2,9 @@
 {# extended to add `link_block_field` and default `hidden` classes to link detail fields. #}
 <div class="{{ classname }}">
   {% if help_text %}
-    <div class="w-field__help" data-field-help>{{ help_text }}</div>
+    <div class="c-sf-help">
+      <div class="help">{{ help_text }}</div>
+    </div>
   {% endif %}
 
   {% for child in children.values %}

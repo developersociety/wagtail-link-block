@@ -480,4 +480,4 @@ class LinkBlockFormTemplateTestCase(SimpleTestCase):
     def test_help_text_uses_wagtail_markup(self):
         html = LinkBlock(help_text="Pick a link").render_form_template()
 
-        self.assertInHTML('<div class="w-field__help" data-field-help>Pick a link</div>', html)
+        self.assertInHTML('<div class="c-sf-help"><div class="help">Pick a link</div></div>', html)

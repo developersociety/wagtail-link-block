@@ -1,8 +1,9 @@
+import re
 from unittest import mock
 from unittest.mock import Mock
 
 from django.test import SimpleTestCase, TestCase
-from wagtail.blocks import StreamBlockValidationError
+from wagtail.blocks import CharBlock, StreamBlockValidationError
 from wagtail.documents.models import Document
 from wagtail.models import Page
 
@@ -448,3 +449,35 @@ class LinkBlockRenderTestCase(SimpleTestCase):
         html = block.render(value)
 
         self.assertEqual(html.strip(), "")
+
+
+class LinkBlockFormTemplateTestCase(SimpleTestCase):
+    """Tests for the LinkBlock admin form template."""
+
+    def test_subclass_child_not_treated_as_link_field(self):
+        class AgeLinkBlock(LinkBlock):
+            age = CharBlock(required=False)
+
+        html = AgeLinkBlock().render_form_template()
+
+        self.assertIn("page_link_field", html)
+        self.assertNotIn(" age_link_field", html)
+
+    def test_required_mark_only_on_link_type_and_required_fields(self):
+        class AgeLinkBlock(LinkBlock):
+            age = CharBlock(required=False)
+            name = CharBlock()
+
+        html = AgeLinkBlock().render_form_template()
+
+        marked_fields = re.findall(
+            r'for="__PREFIX__-(\w+)">[^<]*<span class="w-required-mark">', html
+        )
+        self.assertEqual(
+            marked_fields, ["page", "file", "custom_url", "anchor", "email", "phone", "name"]
+        )
+
+    def test_help_text_uses_wagtail_markup(self):
+        html = LinkBlock(help_text="Pick a link").render_form_template()
+
+        self.assertInHTML('<div class="c-sf-help"><div class="help">Pick a link</div></div>', html)

@@ -36,6 +36,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Anchor links saved with a leading `#` (e.g. `#foo`) now render as `#foo` instead of `##foo`.
 - The help text in the admin form no longer shows an empty icon, matching Wagtail's own blocks.
+- In the admin form, `LinkBlock` subclass children whose names are part of a link field name
+  (e.g. `age`, part of `page`) are no longer hidden or shown as required.
+- The admin form's help text uses the same markup and styling as Wagtail's own StructBlock.
 
 ### Removed
 

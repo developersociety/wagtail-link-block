@@ -156,6 +156,20 @@ class LinkBlock(StructBlock):
         """
         self.name = name
 
+    def get_form_context(self, value, prefix="", errors=None):
+        """
+        Pass the exact link field names to the admin template, so it can mark them for the JS to
+        show/hide without matching other children by substring.
+
+        Link type fields are only shown once selected, and are then required by clean(), so they
+        get a required mark even though their blocks are required=False.
+        """
+        context = super().get_form_context(value, prefix=prefix, errors=errors)
+        required_link_field_names = list(self.get_url_field_default_values())
+        context["required_link_field_names"] = required_link_field_names
+        context["link_field_names"] = [*required_link_field_names, "page_anchor", "new_window"]
+        return context
+
     def get_url_field_default_values(self):
         """Return a dict mapping each URL-type field name to its empty/default value.
 

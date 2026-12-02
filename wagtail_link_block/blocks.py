@@ -135,7 +135,6 @@ class LinkBlock(StructBlock):
     )
 
     class Meta:
-        label = None
         value_class = URLValue
         icon = "link"
         form_classname = "link_block"
@@ -149,12 +148,6 @@ class LinkBlock(StructBlock):
         # the other LinkBlocks that are defined on other parent blocks.
         self.child_blocks["link_to"] = deepcopy(self.child_blocks["link_to"])
         self.child_blocks["link_to"].field.required = kwargs.get("required", False)
-
-    def set_name(self, name):
-        """
-        Over ride StructBlock set_name so label can remain empty in streamblocks
-        """
-        self.name = name
 
     def get_url_field_default_values(self):
         """Return a dict mapping each URL-type field name to its empty/default value.

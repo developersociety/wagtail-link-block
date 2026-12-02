@@ -36,6 +36,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Anchor links saved with a leading `#` (e.g. `#foo`) now render as `#foo` instead of `##foo`.
 - The help text in the admin form no longer shows an empty icon, matching Wagtail's own blocks.
+- A `LinkBlock` in a `StreamField` now shows its name (e.g. "Link") in the "+" block menu instead
+  of a blank entry. On Wagtail 7.0 a `LinkBlock` inside a `StructBlock` now shows a label too, like
+  other nested `StructBlock`s.
 
 ### Removed
 

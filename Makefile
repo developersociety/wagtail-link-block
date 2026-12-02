@@ -126,7 +126,7 @@ django-test:
 	PYTHONWARNINGS=all coverage run $$(which django-admin) test --pythonpath $$(pwd) --settings tests.settings tests
 
 tox-test-lowest:
-	tox --recreate --override testenv.uv_resolution=lowest
+	tox --recreate --override testenv.uv_resolution=lowest-direct
 
 
 # Help

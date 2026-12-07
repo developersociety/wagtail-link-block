@@ -49,6 +49,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The admin form's help text uses the same markup and styling as Wagtail's own StructBlock.
 - Duplicated or newly added `LinkBlock`s now show the fields for their selected link type, instead
   of hiding them all until the link type is changed.
+- A collapsed `LinkBlock` is summarised by its selected link (e.g. the page title or email),
+  instead of the first child with a value, such as "No" from the hidden new window toggle.
 
 ### Removed
 

@@ -157,7 +157,6 @@ class LinkBlock(StructBlock):
     new_window_link_types = ("page", "file", "custom_url", "anchor")
 
     class Meta:
-        label = None
         value_class = URLValue
         icon = "link"
         form_classname = "link_block"
@@ -171,12 +170,6 @@ class LinkBlock(StructBlock):
         # the other LinkBlocks that are defined on other parent blocks.
         self.child_blocks["link_to"] = deepcopy(self.child_blocks["link_to"])
         self.child_blocks["link_to"].field.required = kwargs.get("required", False)
-
-    def set_name(self, name):
-        """
-        Over ride StructBlock set_name so label can remain empty in streamblocks
-        """
-        self.name = name
 
     def get_form_context(self, value, prefix="", errors=None):
         """

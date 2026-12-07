@@ -72,6 +72,14 @@
             link_type_selector.addEventListener('change', () => {
                 setRelatedFieldsVisibility(link_type_selector);
             });
+
+            // Wagtail summarises a collapsed block with the first child that has a value, which
+            // can be a hidden field - e.g. "No" from the new window toggle. Use the selected
+            // link's value (page title, email, etc.) instead, or nothing.
+            block.getTextLabel = (opts) => {
+                const link_field = block.childBlocks[link_type_selector.value];
+                return link_field && link_field.getTextLabel ? link_field.getTextLabel(opts) : null;
+            };
             return block;
         }
     }

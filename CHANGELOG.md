@@ -41,11 +41,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Anchor links saved with a leading `#` (e.g. `#foo`) now render as `#foo` instead of `##foo`.
 - The help text in the admin form no longer shows an empty icon, matching Wagtail's own blocks.
+- A `LinkBlock` in a `StreamField` now shows its name (e.g. "Link") in the "+" block menu instead
+  of a blank entry. On Wagtail 7.0 a `LinkBlock` inside a `StructBlock` now shows a label too, like
+  other nested `StructBlock`s.
 - In the admin form, `LinkBlock` subclass children whose names are part of a link field name
   (e.g. `age`, part of `page`) are no longer hidden or shown as required.
 - The admin form's help text uses the same markup and styling as Wagtail's own StructBlock.
 - Duplicated or newly added `LinkBlock`s now show the fields for their selected link type, instead
   of hiding them all until the link type is changed.
+- A collapsed `LinkBlock` is summarised by its selected link (e.g. the page title or email),
+  instead of the first child with a value, such as "No" from the hidden new window toggle.
 
 ### Removed
 

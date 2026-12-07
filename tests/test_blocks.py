@@ -517,15 +517,18 @@ class LinkBlockInitTestCase(SimpleTestCase):
         self.assertFalse(block_optional.child_blocks["link_to"].field.required)
 
 
-class LinkBlockSetNameTestCase(SimpleTestCase):
-    """Tests for LinkBlock.set_name() label override."""
+class LinkBlockLabelTestCase(SimpleTestCase):
+    """Tests for the LinkBlock label shown in the admin."""
 
-    def test_set_name_sets_name_without_label(self):
-        block = LinkBlock()
-        block.set_name("my_link")
-        self.assertEqual(block.name, "my_link")
-        # Label should remain None (not auto-set from name)
-        self.assertIsNone(block.meta.label)
+    def test_stream_block_menu_label_from_name(self):
+        block = StreamBlock([("link", LinkBlock())])
+
+        self.assertEqual(block.child_blocks["link"].label, "Link")
+
+    def test_list_block_child_has_no_label(self):
+        block = ListBlock(LinkBlock())
+
+        self.assertEqual(block.child_block.label, "")
 
 
 class LinkBlockRenderTestCase(SimpleTestCase):

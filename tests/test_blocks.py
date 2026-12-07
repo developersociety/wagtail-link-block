@@ -2,16 +2,19 @@ import re
 from unittest import mock
 from unittest.mock import Mock
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from wagtail.blocks import (
     CharBlock,
     ChoiceBlock,
+    ListBlock,
+    StreamBlock,
     StructBlockValidationError,
 )
+from wagtail.blocks.base import BlockWidget
 from wagtail.documents.models import Document
 from wagtail.models import Page
 
-from wagtail_link_block.blocks import LinkBlock, URLValue
+from wagtail_link_block.blocks import LinkBlock, LinkBlockAdapter, URLValue
 
 
 class URLValueGetURLTestCase(SimpleTestCase):
@@ -585,3 +588,19 @@ class LinkBlockFormTemplateTestCase(SimpleTestCase):
         html = LinkBlock(help_text="Pick a link").render_form_template()
 
         self.assertInHTML('<div class="c-sf-help"><div class="help">Pick a link</div></div>', html)
+        
+class LinkBlockAdapterTestCase(SimpleTestCase):
+    def test_media_includes_link_block_assets(self):
+        media = str(LinkBlockAdapter().media)
+
+        self.assertIn("wagtailadmin/js/telepath/blocks.js", media)
+        self.assertIn("link_block/link_block.js", media)
+        self.assertIn("link_block/link_block.css", media)
+
+    @override_settings(ROOT_URLCONF="wagtail.admin.urls")
+    def test_streamfield_loads_link_block_js_after_wagtail_blocks_js(self):
+        stream_block = StreamBlock([("links", ListBlock(LinkBlock()))])
+
+        scripts = " ".join(str(script) for script in BlockWidget(stream_block).media._js)
+
+        self.assertGreater(scripts.index("link_block/link_block.js"), scripts.index("blocks.js"))

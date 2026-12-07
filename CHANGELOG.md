@@ -31,6 +31,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   page's URL once.
 - The block icon is Wagtail's built-in `link` icon instead of `fa-share-square`, which needed a
   FontAwesome icon set to show. Use `LinkBlock(icon="fa-share-square")` to keep the old one.
+- The admin JS and CSS now load only on pages with a `LinkBlock`, via a telepath block
+  definition, instead of on every admin page. Projects that reused the `link_block` classes on
+  their own blocks no longer get the field toggling there. Projects that register their own
+  telepath adapter for a `LinkBlock` subclass should extend `LinkBlockAdapter` and the
+  `wagtail_link_block.blocks.LinkBlock` JS definition to keep it.
 
 ### Fixed
 
@@ -39,6 +44,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the admin form, `LinkBlock` subclass children whose names are part of a link field name
   (e.g. `age`, part of `page`) are no longer hidden or shown as required.
 - The admin form's help text uses the same markup and styling as Wagtail's own StructBlock.
+- Duplicated or newly added `LinkBlock`s now show the fields for their selected link type, instead
+  of hiding them all until the link type is changed.
 
 ### Removed
 

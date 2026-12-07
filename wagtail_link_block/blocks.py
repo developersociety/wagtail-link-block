@@ -146,6 +146,9 @@ class LinkBlock(StructBlock):
         label=_("Open in new window"), required=False, classname="new_window_toggle"
     )
 
+    # Link types which show the "Open in new window" toggle in the admin
+    new_window_link_types = ("page", "file", "custom_url", "anchor")
+
     class Meta:
         label = None
         value_class = URLValue
@@ -234,6 +237,9 @@ class LinkBlock(StructBlock):
             if url_type != "page":
                 clean_values["page_querystring"] = ""
                 clean_values["page_anchor"] = ""
+            # The toggle is hidden for other link types, so a stale value can't be unticked
+            if url_type not in self.new_window_link_types:
+                clean_values["new_window"] = False
 
         if errors:
             raise StructBlockValidationError(block_errors=errors)

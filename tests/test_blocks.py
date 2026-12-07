@@ -588,7 +588,8 @@ class LinkBlockFormTemplateTestCase(SimpleTestCase):
         html = LinkBlock(help_text="Pick a link").render_form_template()
 
         self.assertInHTML('<div class="c-sf-help"><div class="help">Pick a link</div></div>', html)
-        
+
+
 class LinkBlockAdapterTestCase(SimpleTestCase):
     def test_media_includes_link_block_assets(self):
         media = str(LinkBlockAdapter().media)

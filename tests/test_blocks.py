@@ -27,6 +27,17 @@ class URLValueGetURLTestCase(SimpleTestCase):
         value = self._make_value({"link_to": "page", "page": None})
         self.assertIsNone(value.get_url())
 
+    def test_page_url_resolved_once(self):
+        url_property = mock.PropertyMock(return_value="/about-us/")
+        page = Mock()
+        type(page).url = url_property
+        value = self._make_value({"link_to": "page", "page": page})
+
+        value.get_url()
+        value.get_url()
+
+        url_property.assert_called_once()
+
     def test_page_with_anchor(self):
         page = Mock()
         page.url = "/about-us/"
@@ -53,6 +64,39 @@ class URLValueGetURLTestCase(SimpleTestCase):
 
     def test_page_with_none_and_anchor(self):
         value = self._make_value({"link_to": "page", "page": None, "page_anchor": "team"})
+        self.assertIsNone(value.get_url())
+
+    def test_page_with_querystring(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value({"link_to": "page", "page": page, "page_querystring": "tab=past"})
+        self.assertEqual(value.get_url(), "/events/?tab=past")
+
+    def test_page_with_querystring_strips_question_mark(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value(
+            {"link_to": "page", "page": page, "page_querystring": "?tab=past"}
+        )
+        self.assertEqual(value.get_url(), "/events/?tab=past")
+
+    def test_page_with_querystring_and_anchor(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value(
+            {
+                "link_to": "page",
+                "page": page,
+                "page_querystring": "tab=past",
+                "page_anchor": "2024",
+            }
+        )
+        self.assertEqual(value.get_url(), "/events/?tab=past#2024")
+
+    def test_page_with_querystring_and_no_page_url(self):
+        page = Mock()
+        page.url = None
+        value = self._make_value({"link_to": "page", "page": page, "page_querystring": "tab=past"})
         self.assertIsNone(value.get_url())
 
     def test_file_with_object(self):
@@ -143,6 +187,7 @@ class LinkBlockCleanTestCase(TestCase):
         defaults = {
             "link_to": link_to,
             "page": None,
+            "page_querystring": "",
             "page_anchor": "",
             "file": None,
             "custom_url": "",
@@ -290,6 +335,27 @@ class LinkBlockCleanTestCase(TestCase):
         self.assertEqual(result["anchor"], "top")
         self.assertEqual(result["page_anchor"], "")
 
+    def test_clean_page_with_querystring_valid(self):
+        block = LinkBlock()
+        page = Page.objects.first()
+        value = self._make_block_value(link_to="page", page=page.pk, page_querystring="tab=past")
+        result = block.clean(value)
+        self.assertEqual(result["page"], page)
+        self.assertEqual(result["page_querystring"], "tab=past")
+
+    def test_clean_page_querystring_strips_question_mark(self):
+        block = LinkBlock()
+        page = Page.objects.first()
+        value = self._make_block_value(link_to="page", page=page.pk, page_querystring="?tab=past")
+        result = block.clean(value)
+        self.assertEqual(result["page_querystring"], "tab=past")
+
+    def test_clean_page_querystring_cleared_for_other_types(self):
+        block = LinkBlock()
+        value = self._make_block_value(link_to="anchor", anchor="top", page_querystring="stale")
+        result = block.clean(value)
+        self.assertEqual(result["page_querystring"], "")
+
     def test_clean_page_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="page", page=None)
@@ -407,3 +473,33 @@ class LinkBlockSetNameTestCase(SimpleTestCase):
         self.assertEqual(block.name, "my_link")
         # Label should remain None (not auto-set from name)
         self.assertIsNone(block.meta.label)
+
+
+class LinkBlockRenderTestCase(SimpleTestCase):
+    """Tests for the default LinkBlock template."""
+
+    def test_render_custom_url(self):
+        block = LinkBlock()
+        value = block.to_python({"link_to": "custom_url", "custom_url": "https://example.com"})
+
+        html = block.render(value)
+
+        self.assertHTMLEqual(html, '<a href="https://example.com">https://example.com</a>')
+
+    def test_render_new_window(self):
+        block = LinkBlock()
+        value = block.to_python(
+            {"link_to": "custom_url", "custom_url": "https://example.com", "new_window": True}
+        )
+
+        html = block.render(value)
+
+        self.assertIn('target="_blank" rel="noopener noreferrer"', html)
+
+    def test_render_empty_link_outputs_nothing(self):
+        block = LinkBlock()
+        value = block.to_python({"link_to": ""})
+
+        html = block.render(value)
+
+        self.assertEqual(html.strip(), "")

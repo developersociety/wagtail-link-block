@@ -6,13 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.3] - 2026-12-07
+## [2.0] - 2026-12-07
 
 ### Added
 
 - Support for Django 6.0 and Wagtail 7.3/7.4.
 - Optional anchor for Page links, so a link can point to a section of another page (e.g.
   `/about-us/#team`) and still follow the page if it is moved or renamed (Thibaud Demay).
+- Optional querystring for Page links (e.g. `/events/?tab=past`).
 - `LinkBlock` can be extended with `get_<type>_url()` and `clean_<type>()` methods, and
   `get_url_field_default_values()`, so subclasses can add or change link types without copying
   `get_url()` and `clean()`. See "Extending" in the README (D Chukhin).
@@ -23,9 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `get_url()` returns `None` for an empty Custom URL, Email, Phone or Anchor link. Previously
   these returned `""`, `"mailto:"`, `"tel:"` or `"#"`.
-- `LinkBlock` has a new `page_anchor` child block. This doesn't change the database, but
-  `makemigrations` will create new migrations for every `StreamField` that uses `LinkBlock`, and
-  `makemigrations --check` will fail until they are created.
+- `LinkBlock` has new `page_querystring` and `page_anchor` child blocks. This doesn't change the
+  database, but `makemigrations` will create new migrations for every `StreamField` that uses
+  `LinkBlock`, and `makemigrations --check` will fail until they are created.
 - A leading `#` is now stripped from anchors when saving, so a bare `#` no longer passes
   validation.
 - `get_url()` caches its result, so calling it several times (e.g. in a template) only looks up a
@@ -153,8 +154,8 @@ The version number jumped from 0.1.6 to 1.1.7. There are no 0.2–1.1.6 releases
 - `LinkBlock`, which links to a page, document or custom URL, with an option to open in a new
   window. The admin hides the fields for link types that aren't selected.
 
-[Unreleased]: https://github.com/developersociety/wagtail-link-block/compare/1.3...HEAD
-[1.3]: https://github.com/developersociety/wagtail-link-block/compare/1.2...1.3
+[Unreleased]: https://github.com/developersociety/wagtail-link-block/compare/2.0...HEAD
+[2.0]: https://github.com/developersociety/wagtail-link-block/compare/1.2...2.0
 [1.2]: https://github.com/developersociety/wagtail-link-block/compare/1.1.7...1.2
 [1.1.7]: https://github.com/developersociety/wagtail-link-block/compare/0.1.6...1.1.7
 [0.1.6]: https://github.com/developersociety/wagtail-link-block/compare/0.1.5...0.1.6

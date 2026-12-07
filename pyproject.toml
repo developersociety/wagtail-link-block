@@ -1,6 +1,6 @@
 [project]
 name = 'wagtail-link-block'
-version = '1.3'
+version = '2.0'
 description = 'A Block for Wagtail that lets users choose a Page/Document/URL/email/etc. as a link'
 readme = 'README.md'
 maintainers = [{ name = 'The Developer Society', email = 'studio@dev.ngo' }]

@@ -1,8 +1,8 @@
 # Wagtail Link Block
 
 A link block to use as part of other StructBlocks which lets the user choose a link either to a
-Page (with an optional anchor), Document, external URL, Email, telephone or anchor within the
-current page and whether or not they want the link to open in a new window.
+Page (with an optional querystring and anchor), Document, external URL, Email, telephone or
+anchor within the current page and whether they want the link to open in a new window.
 
 It hides the unused fields, making the admin clearer and less cluttered.
 
@@ -76,6 +76,8 @@ For a link type called `<type>`:
   selected type has a value.
 - `LinkBlock.get_url_field_default_values()` returns the empty value for each link type's field.
   `clean()` uses it to clear the fields of the types that weren't selected.
+- `LinkBlock.new_window_link_types` lists the types which can open in a new window. `clean()`
+  sets `new_window` to `False` for any other type.
 
 To add a new type, you also need to add its field, and redefine the `link_to` choices to include
 it. For example, a relative URL type:
@@ -118,4 +120,5 @@ class MyLinkBlock(LinkBlock):
 ```
 
 The admin only shows and hides the fields of the built-in link types, so a field added by a
-subclass is always shown.
+subclass is always shown, and the "Open in new window" toggle is hidden for its type. Only add a
+type to `new_window_link_types` if you also change the admin JS to show the toggle for it.

@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document */
 (function() {
     'use strict';
 
@@ -9,6 +9,7 @@
         const value = link_type_selector.value;
         const parent = link_type_selector.closest('.link_block'),
             page_link = parent.querySelector('.page_link_field'),
+            page_querystring_link = parent.querySelector('.page_querystring_link_field'),
             page_anchor_link = parent.querySelector('.page_anchor_link_field'),
             file_link = parent.querySelector('.file_link_field'),
             custom_url_link = parent.querySelector('.custom_url_link_field'),
@@ -19,7 +20,10 @@
 
         // first hide all
         page_link.classList.add('link-block__hidden');
-        // Projects with an overridden admin template may not have this field.
+        // Projects with an overridden admin template may not have these fields.
+        if (page_querystring_link) {
+            page_querystring_link.classList.add('link-block__hidden');
+        }
         if (page_anchor_link) {
             page_anchor_link.classList.add('link-block__hidden');
         }
@@ -33,6 +37,9 @@
         // display the one
         if (value === 'page') {
             page_link.classList.remove('link-block__hidden');
+            if (page_querystring_link) {
+                page_querystring_link.classList.remove('link-block__hidden');
+            }
             if (page_anchor_link) {
                 page_anchor_link.classList.remove('link-block__hidden');
             }
@@ -55,24 +62,20 @@
         }
     }
 
-    function onload() {
-        const active_selectors = document.querySelectorAll('.link_choice_type_selector select');
+    // Runs for every LinkBlock as it renders, including blocks added or duplicated after page load
+    class LinkBlockDefinition extends window.wagtailStreamField.blocks.StructBlockDefinition {
+        render(placeholder, prefix, initialState, initialError) {
+            const block = super.render(placeholder, prefix, initialState, initialError);
+            const link_type_selector = block.childBlocks.link_to.widget.input;
 
-        // Show link options if a link has been chosen
-        // prototype call to make IE happy.
-       Array.prototype.forEach.call(active_selectors, setRelatedFieldsVisibility);
-    }
-
-    function onchange(event) {
-        const target = event.target,
-            link_choice_div = target.closest('.link_choice_type_selector');
-
-        if (link_choice_div !== null) {
-            setRelatedFieldsVisibility(target);
+            setRelatedFieldsVisibility(link_type_selector);
+            link_type_selector.addEventListener('change', () => {
+                setRelatedFieldsVisibility(link_type_selector);
+            });
+            return block;
         }
     }
 
-    window.addEventListener('load', onload);
-    window.addEventListener('change', onchange);
+    window.telepath.register('wagtail_link_block.blocks.LinkBlock', LinkBlockDefinition);
 
 })();

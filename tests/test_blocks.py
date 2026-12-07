@@ -1,12 +1,22 @@
+import re
 from unittest import mock
 from unittest.mock import Mock
 
 from django.test import SimpleTestCase, TestCase
 from wagtail.blocks import ListBlock, StreamBlock, StreamBlockValidationError
+from django.test import SimpleTestCase, TestCase, override_settings
+from wagtail.blocks import (
+    CharBlock,
+    ChoiceBlock,
+    ListBlock,
+    StreamBlock,
+    StructBlockValidationError,
+)
+from wagtail.blocks.base import BlockWidget
 from wagtail.documents.models import Document
 from wagtail.models import Page
 
-from wagtail_link_block.blocks import LinkBlock, URLValue
+from wagtail_link_block.blocks import LinkBlock, LinkBlockAdapter, URLValue
 
 
 class URLValueGetURLTestCase(SimpleTestCase):
@@ -64,6 +74,39 @@ class URLValueGetURLTestCase(SimpleTestCase):
 
     def test_page_with_none_and_anchor(self):
         value = self._make_value({"link_to": "page", "page": None, "page_anchor": "team"})
+        self.assertIsNone(value.get_url())
+
+    def test_page_with_querystring(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value({"link_to": "page", "page": page, "page_querystring": "tab=past"})
+        self.assertEqual(value.get_url(), "/events/?tab=past")
+
+    def test_page_with_querystring_strips_question_mark(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value(
+            {"link_to": "page", "page": page, "page_querystring": "?tab=past"}
+        )
+        self.assertEqual(value.get_url(), "/events/?tab=past")
+
+    def test_page_with_querystring_and_anchor(self):
+        page = Mock()
+        page.url = "/events/"
+        value = self._make_value(
+            {
+                "link_to": "page",
+                "page": page,
+                "page_querystring": "tab=past",
+                "page_anchor": "2024",
+            }
+        )
+        self.assertEqual(value.get_url(), "/events/?tab=past#2024")
+
+    def test_page_with_querystring_and_no_page_url(self):
+        page = Mock()
+        page.url = None
+        value = self._make_value({"link_to": "page", "page": page, "page_querystring": "tab=past"})
         self.assertIsNone(value.get_url())
 
     def test_file_with_object(self):
@@ -154,6 +197,7 @@ class LinkBlockCleanTestCase(TestCase):
         defaults = {
             "link_to": link_to,
             "page": None,
+            "page_querystring": "",
             "page_anchor": "",
             "file": None,
             "custom_url": "",
@@ -182,12 +226,12 @@ class LinkBlockCleanTestCase(TestCase):
         block = LinkBlock()
 
         value_empty_string = self._make_block_value(link_to="custom_url", custom_url="")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value_empty_string)
         self.assertIn("custom_url", ctx.exception.block_errors)
 
         value_none = self._make_block_value(link_to="custom_url", custom_url=None)
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value_none)
         self.assertIn("custom_url", ctx.exception.block_errors)
 
@@ -206,7 +250,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_email_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="email", email="")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("email", ctx.exception.block_errors)
 
@@ -224,7 +268,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_anchor_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="anchor", anchor="")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("anchor", ctx.exception.block_errors)
 
@@ -237,7 +281,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_anchor_bare_hash_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="anchor", anchor="#")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("anchor", ctx.exception.block_errors)
 
@@ -255,7 +299,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_phone_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="phone", phone="")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("phone", ctx.exception.block_errors)
 
@@ -290,7 +334,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_page_anchor_missing_page_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="page", page=None, page_anchor="team")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("page", ctx.exception.block_errors)
 
@@ -301,10 +345,76 @@ class LinkBlockCleanTestCase(TestCase):
         self.assertEqual(result["anchor"], "top")
         self.assertEqual(result["page_anchor"], "")
 
+    def test_clean_new_window_cleared_for_email_and_phone(self):
+        block = LinkBlock()
+        for link_to, field, link_value in [
+            ("email", "email", "a@example.com"),
+            ("phone", "phone", "+44"),
+        ]:
+            with self.subTest(link_to=link_to):
+                value = self._make_block_value(
+                    link_to=link_to, new_window=True, **{field: link_value}
+                )
+                result = block.clean(value)
+                self.assertFalse(result["new_window"])
+
+    def test_clean_new_window_kept_for_toggle_types(self):
+        block = LinkBlock()
+        doc = Document.objects.create(title="Test Document")
+        page = Page.objects.first()
+        link_values = {
+            "page": page.pk,
+            "file": doc.pk,
+            "custom_url": "https://example.com",
+            "anchor": "top",
+        }
+        for link_to, link_value in link_values.items():
+            with self.subTest(link_to=link_to):
+                value = self._make_block_value(
+                    link_to=link_to, new_window=True, **{link_to: link_value}
+                )
+                result = block.clean(value)
+                self.assertTrue(result["new_window"])
+
+    def test_clean_new_window_cleared_for_subclass_link_type(self):
+        class RelativeURLLinkBlock(LinkBlock):
+            link_to = ChoiceBlock(choices=[("relative_url", "Relative URL")], required=False)
+            relative_url = CharBlock(required=False)
+
+        block = RelativeURLLinkBlock()
+        value = self._make_block_value(
+            link_to="relative_url", relative_url="/about/", new_window=True
+        )
+
+        result = block.clean(value)
+
+        self.assertFalse(result["new_window"])
+
+    def test_clean_page_with_querystring_valid(self):
+        block = LinkBlock()
+        page = Page.objects.first()
+        value = self._make_block_value(link_to="page", page=page.pk, page_querystring="tab=past")
+        result = block.clean(value)
+        self.assertEqual(result["page"], page)
+        self.assertEqual(result["page_querystring"], "tab=past")
+
+    def test_clean_page_querystring_strips_question_mark(self):
+        block = LinkBlock()
+        page = Page.objects.first()
+        value = self._make_block_value(link_to="page", page=page.pk, page_querystring="?tab=past")
+        result = block.clean(value)
+        self.assertEqual(result["page_querystring"], "tab=past")
+
+    def test_clean_page_querystring_cleared_for_other_types(self):
+        block = LinkBlock()
+        value = self._make_block_value(link_to="anchor", anchor="top", page_querystring="stale")
+        result = block.clean(value)
+        self.assertEqual(result["page_querystring"], "")
+
     def test_clean_page_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="page", page=None)
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("page", ctx.exception.block_errors)
 
@@ -323,7 +433,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_file_missing_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="file", file=None)
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("file", ctx.exception.block_errors)
 
@@ -360,7 +470,7 @@ class LinkBlockCleanTestCase(TestCase):
     def test_clean_error_message_format(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="custom_url", custom_url="")
-        with self.assertRaises(StreamBlockValidationError) as ctx:
+        with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         error_list = ctx.exception.block_errors["custom_url"]
         self.assertIn("You need to add a custom url link", [str(e) for e in error_list])
@@ -451,3 +561,52 @@ class LinkBlockRenderTestCase(SimpleTestCase):
         html = block.render(value)
 
         self.assertEqual(html.strip(), "")
+
+
+class LinkBlockFormTemplateTestCase(SimpleTestCase):
+    """Tests for the LinkBlock admin form template."""
+
+    def test_subclass_child_not_treated_as_link_field(self):
+        class AgeLinkBlock(LinkBlock):
+            age = CharBlock(required=False)
+
+        html = AgeLinkBlock().render_form_template()
+
+        self.assertIn("page_link_field", html)
+        self.assertNotIn(" age_link_field", html)
+
+    def test_required_mark_only_on_link_type_and_required_fields(self):
+        class AgeLinkBlock(LinkBlock):
+            age = CharBlock(required=False)
+            name = CharBlock()
+
+        html = AgeLinkBlock().render_form_template()
+
+        marked_fields = re.findall(
+            r'for="__PREFIX__-(\w+)">[^<]*<span class="w-required-mark">', html
+        )
+        self.assertEqual(
+            marked_fields, ["page", "file", "custom_url", "anchor", "email", "phone", "name"]
+        )
+
+    def test_help_text_uses_wagtail_markup(self):
+        html = LinkBlock(help_text="Pick a link").render_form_template()
+
+        self.assertInHTML('<div class="c-sf-help"><div class="help">Pick a link</div></div>', html)
+
+
+class LinkBlockAdapterTestCase(SimpleTestCase):
+    def test_media_includes_link_block_assets(self):
+        media = str(LinkBlockAdapter().media)
+
+        self.assertIn("wagtailadmin/js/telepath/blocks.js", media)
+        self.assertIn("link_block/link_block.js", media)
+        self.assertIn("link_block/link_block.css", media)
+
+    @override_settings(ROOT_URLCONF="wagtail.admin.urls")
+    def test_streamfield_loads_link_block_js_after_wagtail_blocks_js(self):
+        stream_block = StreamBlock([("links", ListBlock(LinkBlock()))])
+
+        scripts = " ".join(str(script) for script in BlockWidget(stream_block).media._js)
+
+        self.assertGreater(scripts.index("link_block/link_block.js"), scripts.index("blocks.js"))

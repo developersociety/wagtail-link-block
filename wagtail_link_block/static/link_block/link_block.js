@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document */
 (function() {
     'use strict';
 
@@ -62,24 +62,20 @@
         }
     }
 
-    function onload() {
-        const active_selectors = document.querySelectorAll('.link_choice_type_selector select');
+    // Runs for every LinkBlock as it renders, including blocks added or duplicated after page load
+    class LinkBlockDefinition extends window.wagtailStreamField.blocks.StructBlockDefinition {
+        render(placeholder, prefix, initialState, initialError) {
+            const block = super.render(placeholder, prefix, initialState, initialError);
+            const link_type_selector = block.childBlocks.link_to.widget.input;
 
-        // Show link options if a link has been chosen
-        // prototype call to make IE happy.
-       Array.prototype.forEach.call(active_selectors, setRelatedFieldsVisibility);
-    }
-
-    function onchange(event) {
-        const target = event.target,
-            link_choice_div = target.closest('.link_choice_type_selector');
-
-        if (link_choice_div !== null) {
-            setRelatedFieldsVisibility(target);
+            setRelatedFieldsVisibility(link_type_selector);
+            link_type_selector.addEventListener('change', () => {
+                setRelatedFieldsVisibility(link_type_selector);
+            });
+            return block;
         }
     }
 
-    window.addEventListener('load', onload);
-    window.addEventListener('change', onchange);
+    window.telepath.register('wagtail_link_block.blocks.LinkBlock', LinkBlockDefinition);
 
 })();

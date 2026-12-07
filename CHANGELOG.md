@@ -31,11 +31,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   page's URL once.
 - The block icon is Wagtail's built-in `link` icon instead of `fa-share-square`, which needed a
   FontAwesome icon set to show. Use `LinkBlock(icon="fa-share-square")` to keep the old one.
+- The admin JS and CSS now load only on pages with a `LinkBlock`, via a telepath block
+  definition, instead of on every admin page. Projects that reused the `link_block` classes on
+  their own blocks no longer get the field toggling there. Projects that register their own
+  telepath adapter for a `LinkBlock` subclass should extend `LinkBlockAdapter` and the
+  `wagtail_link_block.blocks.LinkBlock` JS definition to keep it.
 
 ### Fixed
 
 - Anchor links saved with a leading `#` (e.g. `#foo`) now render as `#foo` instead of `##foo`.
 - The help text in the admin form no longer shows an empty icon, matching Wagtail's own blocks.
+- Duplicated or newly added `LinkBlock`s now show the fields for their selected link type, instead
+  of hiding them all until the link type is changed.
 
 ### Removed
 

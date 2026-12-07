@@ -3,6 +3,7 @@ The LinkBlock is not designed to be used on it's own - but as part of other bloc
 """
 
 from copy import deepcopy
+from functools import cached_property
 
 from django.forms.utils import ErrorList
 from django.utils.translation import gettext_lazy as _
@@ -30,6 +31,17 @@ class URLValue(StructValue):
     """
 
     def get_url(self):
+        """
+        Kept as a method (not a cached_property) so existing `value.get_url()` calls still work.
+        """
+        return self._url
+
+    @cached_property
+    def _url(self):
+        """
+        Cached so templates calling get_url several times only resolve the URL once - page URLs
+        can need a cache lookup each time.
+        """
         link_to = self.get("link_to")
         method = getattr(self, f"get_{link_to}_url", None)
         if method:
@@ -137,7 +149,7 @@ class LinkBlock(StructBlock):
     class Meta:
         label = None
         value_class = URLValue
-        icon = "fa-share-square"
+        icon = "link"
         form_classname = "link_block"
         form_template = "wagtailadmin/block_forms/link_block.html"
         template = "blocks/link_block.html"

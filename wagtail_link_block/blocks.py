@@ -122,6 +122,9 @@ class LinkBlock(StructBlock):
         label=_("Open in new window"), required=False, classname="new_window_toggle"
     )
 
+    # Link types which show the "Open in new window" toggle in the admin
+    new_window_link_types = ("page", "file", "custom_url", "anchor")
+    
     class Meta:
         label = None
         value_class = URLValue
@@ -129,9 +132,6 @@ class LinkBlock(StructBlock):
         form_classname = "link_block"
         form_template = "wagtailadmin/block_forms/link_block.html"
         template = "blocks/link_block.html"
-
-    # Link types which show the "Open in new window" toggle in the admin
-    new_window_link_types = ("page", "file", "custom_url", "anchor")
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

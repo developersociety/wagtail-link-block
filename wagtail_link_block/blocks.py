@@ -171,12 +171,6 @@ class LinkBlock(StructBlock):
         self.child_blocks["link_to"] = deepcopy(self.child_blocks["link_to"])
         self.child_blocks["link_to"].field.required = kwargs.get("required", False)
 
-    def set_name(self, name):
-        """
-        Over ride StructBlock set_name so label can remain empty in streamblocks
-        """
-        self.name = name
-
     def get_form_context(self, value, prefix="", errors=None):
         """
         Pass the exact link field names to the admin template, so it can mark them for the JS to

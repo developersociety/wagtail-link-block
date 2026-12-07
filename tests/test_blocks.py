@@ -2,8 +2,6 @@ import re
 from unittest import mock
 from unittest.mock import Mock
 
-from django.test import SimpleTestCase, TestCase
-from wagtail.blocks import ListBlock, StreamBlock, StreamBlockValidationError
 from django.test import SimpleTestCase, TestCase, override_settings
 from wagtail.blocks import (
     CharBlock,

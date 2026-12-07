@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3] - 2026-12-07
+
 ### Added
 
 - Support for Django 6.0 and Wagtail 7.3/7.4.
@@ -21,7 +23,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `get_url()` returns `None` for an empty Custom URL, Email, Phone or Anchor link. Previously
   these returned `""`, `"mailto:"`, `"tel:"` or `"#"`.
-
 - `LinkBlock` has a new `page_anchor` child block. This doesn't change the database, but
   `makemigrations` will create new migrations for every `StreamField` that uses `LinkBlock`, and
   `makemigrations --check` will fail until they are created.
@@ -152,7 +153,8 @@ The version number jumped from 0.1.6 to 1.1.7. There are no 0.2–1.1.6 releases
 - `LinkBlock`, which links to a page, document or custom URL, with an option to open in a new
   window. The admin hides the fields for link types that aren't selected.
 
-[Unreleased]: https://github.com/developersociety/wagtail-link-block/compare/1.2...HEAD
+[Unreleased]: https://github.com/developersociety/wagtail-link-block/compare/1.3...HEAD
+[1.3]: https://github.com/developersociety/wagtail-link-block/compare/1.2...1.3
 [1.2]: https://github.com/developersociety/wagtail-link-block/compare/1.1.7...1.2
 [1.1.7]: https://github.com/developersociety/wagtail-link-block/compare/0.1.6...1.1.7
 [0.1.6]: https://github.com/developersociety/wagtail-link-block/compare/0.1.5...0.1.6

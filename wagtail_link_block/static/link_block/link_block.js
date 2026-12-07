@@ -59,7 +59,7 @@
     class LinkBlockDefinition extends window.wagtailStreamField.blocks.StructBlockDefinition {
         render(placeholder, prefix, initialState, initialError) {
             const block = super.render(placeholder, prefix, initialState, initialError);
-            const link_type_selector = document.getElementById(`${prefix}-link_to`);
+            const link_type_selector = block.childBlocks.link_to.widget.input;
 
             setRelatedFieldsVisibility(link_type_selector);
             link_type_selector.addEventListener('change', () => {

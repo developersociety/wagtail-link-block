@@ -148,7 +148,7 @@ class LinkBlock(StructBlock):
 
     # Link types which show the "Open in new window" toggle in the admin
     new_window_link_types = ("page", "file", "custom_url", "anchor")
-    
+
     class Meta:
         label = None
         value_class = URLValue

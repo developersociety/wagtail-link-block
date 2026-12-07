@@ -2,7 +2,11 @@ from unittest import mock
 from unittest.mock import Mock
 
 from django.test import SimpleTestCase, TestCase
-from wagtail.blocks import CharBlock, ChoiceBlock, StreamBlockValidationError, StructBlockValidationError
+from wagtail.blocks import (
+    CharBlock,
+    ChoiceBlock,
+    StructBlockValidationError,
+)
 from wagtail.documents.models import Document
 from wagtail.models import Page
 
@@ -379,6 +383,7 @@ class LinkBlockCleanTestCase(TestCase):
         result = block.clean(value)
 
         self.assertFalse(result["new_window"])
+
     def test_clean_page_with_querystring_valid(self):
         block = LinkBlock()
         page = Page.objects.first()

@@ -276,6 +276,13 @@ class LinkBlockCleanTestCase(TestCase):
         result = block.clean(value)
         self.assertEqual(result["anchor"], "my-section")
 
+    def test_clean_anchor_strips_repeated_hashes(self):
+        """`##foo` is what a pasted heading id looks like: all leading # go."""
+        block = LinkBlock()
+        value = self._make_block_value(link_to="anchor", anchor="##my-section")
+        result = block.clean(value)
+        self.assertEqual(result["anchor"], "my-section")
+
     def test_clean_anchor_bare_hash_raises(self):
         block = LinkBlock()
         value = self._make_block_value(link_to="anchor", anchor="#")
@@ -326,6 +333,13 @@ class LinkBlockCleanTestCase(TestCase):
         block = LinkBlock()
         page = Page.objects.first()
         value = self._make_block_value(link_to="page", page=page.pk, page_anchor="#team")
+        result = block.clean(value)
+        self.assertEqual(result["page_anchor"], "team")
+
+    def test_clean_page_anchor_strips_repeated_hashes(self):
+        block = LinkBlock()
+        page = Page.objects.first()
+        value = self._make_block_value(link_to="page", page=page.pk, page_anchor="##team")
         result = block.clean(value)
         self.assertEqual(result["page_anchor"], "team")
 
@@ -434,6 +448,16 @@ class LinkBlockCleanTestCase(TestCase):
         with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         self.assertIn("file", ctx.exception.block_errors)
+
+    def test_clean_invalid_link_to_raises(self):
+        """A link type outside the choices is a validation error, not a silent no-link."""
+        block = LinkBlock()
+        value = self._make_block_value(link_to="bogus")
+        with self.assertRaises(StructBlockValidationError) as ctx:
+            block.clean(value)
+        self.assertIn("link_to", ctx.exception.block_errors)
+        messages = [str(error) for error in ctx.exception.block_errors["link_to"]]
+        self.assertTrue(any("bogus" in message for message in messages), messages)
 
     def test_clean_empty_link_to_passes(self):
         block = LinkBlock()
@@ -586,6 +610,23 @@ class LinkBlockFormTemplateTestCase(SimpleTestCase):
         self.assertEqual(
             marked_fields, ["page", "file", "custom_url", "anchor", "email", "phone", "name"]
         )
+
+    def test_every_link_field_gets_the_hidden_classes(self):
+        """
+        The admin JS shows fields by these classes, so a field the template
+        forgets stays hidden even when its link type is selected.
+        """
+        block = LinkBlock()
+        html = block.render_form_template()
+        context = block.get_form_context(block.to_python({}))
+
+        self.assertNotIn("link_to", context["link_field_names"])
+        # The rendered class list also carries `field`/`required`, so match the
+        # two tokens this test is about rather than the whole attribute.
+        classes = " ".join(html.split())
+        for name in context["link_field_names"]:
+            self.assertIn(f"{name}_link_field link-block__hidden", classes)
+        self.assertNotIn("link_to_link_field", html)
 
     def test_help_text_uses_wagtail_markup(self):
         html = LinkBlock(help_text="Pick a link").render_form_template()

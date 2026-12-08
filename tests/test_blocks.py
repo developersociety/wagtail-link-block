@@ -277,7 +277,7 @@ class LinkBlockCleanTestCase(TestCase):
         self.assertEqual(result["anchor"], "my-section")
 
     def test_clean_anchor_strips_repeated_hashes(self):
-        """`##foo` is what a pasted heading id looks like: all leading # go."""
+        """`clean()` strips every leading `#`, not just the first one."""
         block = LinkBlock()
         value = self._make_block_value(link_to="anchor", anchor="##my-section")
         result = block.clean(value)
@@ -618,13 +618,15 @@ class LinkBlockFormTemplateTestCase(SimpleTestCase):
         """
         block = LinkBlock()
         html = block.render_form_template()
-        context = block.get_form_context(block.to_python({}))
+        # Every child except the link-type chooser itself is shown and hidden by
+        # these classes, so take the names from the block's own definition
+        # rather than from get_form_context(), which is the code under test.
+        expected = [name for name in block.child_blocks if name != "link_to"]
 
-        self.assertNotIn("link_to", context["link_field_names"])
         # The rendered class list also carries `field`/`required`, so match the
         # two tokens this test is about rather than the whole attribute.
         classes = " ".join(html.split())
-        for name in context["link_field_names"]:
+        for name in expected:
             self.assertIn(f"{name}_link_field link-block__hidden", classes)
         self.assertNotIn("link_to_link_field", html)
 

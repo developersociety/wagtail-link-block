@@ -229,8 +229,8 @@ class LinkBlock(StructBlock):
             label = self.child_blocks[url_type].label
             return {
                 url_type: ErrorList(
-                    [_("You need to add a %(link_type)s link")
-                     % {"link_type": label}]
+                    [str(_("You need to add a %(link_type)s link")
+                         % {"link_type": label})]
                 )
             }
         return {}

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `LinkBlock.clean()` error messages are translatable and name the field's label instead of the Python field name (#51).
+
 ## [2.0] - 2026-12-07
 
 ### Added

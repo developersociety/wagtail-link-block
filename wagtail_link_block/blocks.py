@@ -226,9 +226,11 @@ class LinkBlock(StructBlock):
             return method(clean_values)
         # Default: check that the selected type has a non-empty value
         if clean_values.get(url_type) in [None, ""]:
+            label = self.child_blocks[url_type].label
             return {
                 url_type: ErrorList(
-                    ["You need to add a {} link".format(url_type.replace("_", " "))]
+                    [_("You need to add a %(link_type)s link")
+                     % {"link_type": label}]
                 )
             }
         return {}

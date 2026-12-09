@@ -45,3 +45,8 @@ msgstr "#"
 #: wagtail_link_block/blocks.py:77
 msgid "Open in new window"
 msgstr "Ouvrir dans une nouvelle fenêtre"
+
+
+#: wagtail_link_block/blocks.py:231
+msgid "You need to add a %(link_type)s link"
+msgstr "Vous devez ajouter un lien %(link_type)s"

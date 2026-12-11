@@ -496,8 +496,7 @@ class LinkBlockCleanTestCase(TestCase):
         with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         error_list = ctx.exception.block_errors["custom_url"]
-        self.assertIn("You need to add a Custom URL link",
-                      [str(e) for e in error_list])
+        self.assertEqual([str(e) for e in error_list], ["This field is required."])
 
     def test_clean_error_message_is_translated(self):
         block = LinkBlock()
@@ -506,8 +505,17 @@ class LinkBlockCleanTestCase(TestCase):
             with self.assertRaises(StructBlockValidationError) as ctx:
                 block.clean(value)
             error_list = ctx.exception.block_errors["custom_url"]
-        self.assertIn("Vous devez ajouter un lien URL",
-                      [str(e) for e in error_list])
+        self.assertEqual([str(e) for e in error_list], ["Champ requis."])
+
+    def test_clean_error_message_is_neutral_for_every_link_type(self):
+        """A type whose label is "#" or missing must not change the message."""
+        block = LinkBlock()
+        for link_to in ("anchor", "email", "page", "file", "phone"):
+            value = self._make_block_value(link_to=link_to)
+            with self.assertRaises(StructBlockValidationError) as ctx:
+                block.clean(value)
+            error_list = ctx.exception.block_errors[link_to]
+            self.assertEqual([str(e) for e in error_list], ["This field is required."])
 
     def test_get_url_field_default_values_contains_all_types(self):
         block = LinkBlock()

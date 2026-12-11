@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `LinkBlock.clean()` now reports a missing link value with Django's translated `This field is required.` message, instead of an untranslatable sentence built from the Python field name.
+
 ## [2.0] - 2026-12-07
 
 ### Added

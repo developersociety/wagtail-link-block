@@ -224,13 +224,12 @@ class LinkBlock(StructBlock):
         method = getattr(self, f"clean_{url_type}", None)
         if method:
             return method(clean_values)
-        # Default: check that the selected type has a non-empty value
+        # Default: check that the selected type has a non-empty value. The
+        # message sits under the field, which already names the link type, and
+        # Django translates this string in every locale, so a per-type message
+        # adds nothing and reads badly for labels such as "#" or "Email".
         if clean_values.get(url_type) in [None, ""]:
-            return {
-                url_type: ErrorList(
-                    ["You need to add a {} link".format(url_type.replace("_", " "))]
-                )
-            }
+            return {url_type: ErrorList([str(_("This field is required."))])}
         return {}
 
     def clean(self, value):

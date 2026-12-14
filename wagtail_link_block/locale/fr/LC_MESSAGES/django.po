@@ -45,3 +45,4 @@ msgstr "#"
 #: wagtail_link_block/blocks.py:77
 msgid "Open in new window"
 msgstr "Ouvrir dans une nouvelle fenêtre"
+

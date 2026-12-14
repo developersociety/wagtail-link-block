@@ -3,6 +3,7 @@ from unittest import mock
 from unittest.mock import Mock
 
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import translation
 from wagtail.blocks import (
     CharBlock,
     ChoiceBlock,
@@ -495,7 +496,26 @@ class LinkBlockCleanTestCase(TestCase):
         with self.assertRaises(StructBlockValidationError) as ctx:
             block.clean(value)
         error_list = ctx.exception.block_errors["custom_url"]
-        self.assertIn("You need to add a custom url link", [str(e) for e in error_list])
+        self.assertEqual([str(e) for e in error_list], ["This field is required."])
+
+    def test_clean_error_message_is_translated(self):
+        block = LinkBlock()
+        value = self._make_block_value(link_to="custom_url", custom_url="")
+        with translation.override("fr"):
+            with self.assertRaises(StructBlockValidationError) as ctx:
+                block.clean(value)
+            error_list = ctx.exception.block_errors["custom_url"]
+        self.assertEqual([str(e) for e in error_list], ["Champ requis."])
+
+    def test_clean_error_message_is_neutral_for_every_link_type(self):
+        """A type whose label is "#" or missing must not change the message."""
+        block = LinkBlock()
+        for link_to in ("anchor", "email", "page", "file", "phone"):
+            value = self._make_block_value(link_to=link_to)
+            with self.assertRaises(StructBlockValidationError) as ctx:
+                block.clean(value)
+            error_list = ctx.exception.block_errors[link_to]
+            self.assertEqual([str(e) for e in error_list], ["This field is required."])
 
     def test_get_url_field_default_values_contains_all_types(self):
         block = LinkBlock()
